@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>For Ahya — A Birthday Letter from Mark</title>
+<meta name="theme-color" content="#FFD400">
+<meta name="description" content="Seven chapters. One year. One brother. A birthday letter from Mark to Wiljohn, told in scroll and light.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" crossorigin="anonymous"></script>
+<style>
+:root{
+  --y:#FFD400;      /* gold — accent / headlines on dark */
+  --k:#0A0A0A;      /* ink — page background */
+  --p:#F2EEE3;      /* paper — body panels / light sections */
+  --serif:'Bodoni Moda',Didot,'Playfair Display',serif;
+  --mono:'Space Mono',ui-monospace,Menlo,Consolas,monospace;
+  --rule:clamp(4px,.55vw,6px);
+  --pad:clamp(16px,3vw,48px);
+  --meter:38px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--k);color:var(--p);font-family:var(--mono);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.55}
+:focus-visible{outline:4px solid currentColor;outline-offset:3px}
+.t-y{--bg:var(--y);--ink:var(--k)}
+.t-k{--bg:var(--k);--ink:var(--y)}
+.t-p{--bg:var(--p);--ink:var(--k)}
+
+/* One fixed canvas. It only shows through the three 3D chapters. */
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;visibility:hidden}
+main,.meter,.narr-btn,.toast{position:relative;z-index:1}
+
+/* ---- Altitude meter: exactly seven static ticks and one fill ---- */
+.meter{position:fixed;inset:0 0 auto 0;z-index:40;height:var(--meter);display:grid;grid-template-columns:auto 1fr auto;
+  background:var(--k);color:var(--y);border-bottom:4px solid var(--y);font:700 12px/1 var(--mono);letter-spacing:.04em}
+.meter .lbl,.meter .pct{display:flex;align-items:center;padding:0 12px;white-space:nowrap}
+.meter .lbl{border-right:4px solid var(--y)}
+.meter .pct{border-left:4px solid var(--y);min-width:68px;justify-content:flex-end}
+.mk{position:relative;display:grid;grid-template-columns:repeat(7,1fr);min-width:0}
+.tk{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;color:var(--y);
+  border-right:2px solid var(--y);padding:0 3px;font:700 12px/1 var(--mono)}
+.tk:last-of-type{border-right:0}
+.tk.on{background:var(--y);color:var(--k)}
+.fill{position:absolute;z-index:2;left:0;top:0;bottom:0;width:0;background:var(--y);mix-blend-mode:difference;pointer-events:none}
+@media (min-width:980px){.tk::after{content:attr(data-short);font-weight:400;margin-left:.6em;font-size:11px}}
+@media (max-width:560px){.meter .lbl{display:none}.meter{grid-template-columns:1fr auto}}
+
+/* ---- Shared editorial parts ---- */
+.num{font:400 clamp(5rem,15vw,16rem)/.8 var(--serif);color:transparent;-webkit-text-stroke:clamp(2px,.34vw,5px) var(--ink);user-select:none}
+.stamp{display:inline-block;font:400 clamp(1rem,2.6vw,2.4rem)/.95 var(--serif);text-transform:uppercase;letter-spacing:.07em;
+  padding:.18em .42em .12em;border:.14em solid var(--ink);background:var(--p);color:var(--k);transform:rotate(-8deg);pointer-events:none}
+.quote{align-self:flex-start;max-width:42ch;background:var(--ink);color:var(--bg);font:700 clamp(1rem,1.9vw,1.8rem)/1.22 var(--mono);padding:.8em 1em}
+.snippet{font-size:clamp(.92rem,1.15vw,1.08rem);line-height:1.6;max-width:52ch}
+.big-line{font:400 clamp(1.9rem,5.4vw,5.2rem)/.98 var(--serif);text-transform:uppercase;max-width:22ch}
+.meta{font:700 clamp(.7rem,1.1vw,.95rem)/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.chapter{height:340vh}
+.ch07{height:460vh}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.hd{position:absolute;z-index:3;top:calc(var(--meter) + 14px);left:14px;max-width:min(94vw,980px);display:flex;align-items:stretch;
+  background:var(--bg);color:var(--ink);border:var(--rule) solid var(--ink)}
+.hd .big{padding:.02em .12em 0 .08em;font:400 clamp(3rem,8vw,7rem)/.85 var(--serif);color:transparent;
+  -webkit-text-stroke:clamp(2px,.3vw,4px) var(--ink);border-right:var(--rule) solid var(--ink);user-select:none}
+.hd h2{padding:.5rem 1rem;align-self:center;font:400 clamp(1.2rem,3.2vw,3.2rem)/.98 var(--serif);text-transform:uppercase}
+.hero-h1{position:absolute;z-index:3;top:calc(var(--meter) + clamp(90px,15vh,180px));left:var(--pad);
+  font:400 clamp(2.4rem,7.4vw,7rem)/.9 var(--serif);text-transform:uppercase;letter-spacing:-.01em;color:var(--p)}
+.hero-line{position:absolute;z-index:3;left:var(--pad);top:calc(var(--meter) + clamp(160px,25vh,290px));max-width:20ch;
+  font:400 clamp(1.6rem,4.6vw,4.4rem)/.96 var(--serif);text-transform:uppercase;color:var(--y)}
+.cap{position:absolute;z-index:3;left:0;right:0;bottom:0;display:grid;grid-template-columns:minmax(0,1fr) auto;
+  background:var(--bg);color:var(--ink);border-top:var(--rule) solid var(--ink)}
+.cap-txt{display:grid;gap:clamp(8px,1.4vh,16px);padding:var(--pad)}
+/* In the toast caption the line is part of the stack, not a hero overlay. */
+.cap-txt .hero-line{position:relative;top:auto;left:auto;z-index:auto;max-width:none;color:var(--ink)}
+.cap .quote{max-width:38ch}
+.flash{position:absolute;inset:0;z-index:2;background:var(--y);opacity:0;pointer-events:none}
+@media (max-width:860px){
+  .cap-txt{padding:14px var(--pad)}
+  .cap .quote,.cap .snippet{max-width:none;font-size:.95rem}
+  .hd .big{font-size:clamp(2.4rem,12vw,4rem)}
+  .hd h2{font-size:clamp(1rem,4.6vw,1.5rem);padding:.4rem .7rem}
+  .hero-h1{top:calc(var(--meter) + 84px)}
+  .hero-line{top:calc(var(--meter) + 160px);font-size:clamp(1.2rem,6vw,2rem)}
+}
+
+/* ---- Chapter 02: flat broadsheet ---- */
+.flat{background:var(--p);color:var(--k);padding:calc(var(--meter) + clamp(40px,8vh,110px)) var(--pad) clamp(60px,10vh,140px);min-height:100vh;min-height:100svh;
+  display:flex;flex-direction:column;gap:clamp(14px,2.4vh,30px);align-items:flex-start;border-bottom:var(--rule) solid var(--k)}
+.flat .num{align-self:center;margin:0 auto}
+.flat .stamp{align-self:flex-end}
+
+/* ---- Chapter 03: flat horizontal track (6 x 100vw) ---- */
+.run{height:640vh}
+.run-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.track{position:relative;display:flex;width:600vw;height:100%;will-change:transform}
+.panel{position:relative;flex:0 0 100vw;width:100vw;height:100%;display:grid;grid-template-columns:auto minmax(0,1fr);
+  padding-top:var(--meter);overflow:hidden;background:var(--p);color:var(--k)}
+.panel.k{background:var(--k);color:var(--y);--ink:var(--y);--bg:var(--k)}
+.panel.y{background:var(--y);color:var(--k);--ink:var(--k);--bg:var(--y)}
+.panel+.panel{border-left:var(--rule) solid var(--k)}
+.panel>.num{padding:.02em .1em 0 .06em;border-right:var(--rule) solid currentColor;display:flex;align-items:flex-start;font-size:clamp(4rem,11vw,11rem)}
+.panel>.body{display:flex;flex-direction:column;gap:clamp(10px,1.8vh,22px);padding:var(--pad) var(--pad) 8vh;min-height:0;overflow:auto}
+.panel h2{font:400 clamp(1.8rem,min(4.8vw,7vh),4.6rem)/.96 var(--serif);text-transform:uppercase}
+.panel .quote{max-width:56ch;font-size:clamp(.95rem,1.7vw,1.55rem)}
+.receipt-h{font:700 clamp(.72rem,1.1vw,.98rem)/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.count{font:400 clamp(1.6rem,4vw,3.6rem)/1 var(--serif);white-space:nowrap}
+@media (max-width:760px){.panel{grid-template-columns:1fr}.panel>.num{font-size:clamp(3rem,16vw,5rem);border-right:0}.panel>.body{padding-bottom:var(--pad)}}
+
+/* ---- Chapter 04: terminal ---- */
+.term-sec{background:var(--k);color:var(--y);height:320vh;position:relative}
+.term-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;padding:calc(var(--meter) + clamp(60px,11vh,130px)) var(--pad) var(--pad);display:flex;flex-direction:column;gap:clamp(10px,1.8vh,22px)}
+.terminal{background:#050505;border:var(--rule) solid var(--y);padding:clamp(14px,2vw,26px);max-width:960px;display:flex;flex-direction:column;gap:.5em}
+.tline{font:400 clamp(.85rem,1.5vw,1.35rem)/1.4 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.tline .prompt{color:var(--p);opacity:.7}
+.tquote{color:var(--p);border-left:4px solid var(--y);padding-left:.7em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;max-width:960px}
+.chip{font:700 clamp(.66rem,1vw,.88rem)/1 var(--mono);border:3px solid var(--y);padding:.5em .7em;text-transform:uppercase}
+.review{font:700 clamp(.95rem,1.8vw,1.6rem)/1.2 var(--mono)}
+.punch{font:400 clamp(1.7rem,5vw,4.6rem)/.96 var(--serif);text-transform:uppercase;max-width:18ch}
+
+/* ---- Chapter 06: static still ---- */
+.still{background:var(--p);color:var(--k);padding:calc(var(--meter) + clamp(50px,9vh,120px)) var(--pad) clamp(60px,10vh,130px);min-height:100vh;min-height:100svh;display:flex;flex-direction:column;gap:clamp(14px,2.6vh,34px)}
+.still h2{font:400 clamp(1.6rem,4vw,3.4rem)/1 var(--serif);text-transform:uppercase}
+.verse{font:400 clamp(1.7rem,4.6vw,4.4rem)/1.08 var(--serif);max-width:24ch}
+.verse-ref{font:700 clamp(.72rem,1.1vw,.96rem)/1.3 var(--mono);letter-spacing:.08em}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:clamp(10px,1.6vw,20px);margin-top:auto}
+.cards .quote{max-width:none;font-size:clamp(.9rem,1.5vw,1.3rem)}
+
+/* ---- Narration control + toast ---- */
+.narr-btn{position:fixed;right:14px;bottom:14px;z-index:60;background:var(--k);color:var(--y);border:4px solid var(--y);
+  padding:.75em 1em;font:700 clamp(.72rem,1.05vw,.95rem)/1 var(--mono);letter-spacing:.06em}
+.toast{position:fixed;left:50%;bottom:16px;z-index:70;transform:translate(-50%,160%);background:var(--k);color:var(--y);border:4px solid var(--y);
+  padding:.8em 1.1em;font:700 .95rem/1 var(--mono);letter-spacing:.05em;transition:transform .18s ease;pointer-events:none;max-width:92vw;text-align:center}
+.toast.on{transform:translate(-50%,0)}
+
+/* ---- Reduced motion: no scrub, no horizontal pull. Scenes show resolved end state. ---- */
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important}}
+html.reduce .chapter{height:100vh;height:100svh}
+html.reduce .run{height:auto}
+html.reduce .run-stage{position:relative;height:auto;overflow:visible}
+html.reduce .track{display:block;width:auto;transform:none!important}
+html.reduce .panel{width:100%;height:auto;min-height:100vh;min-height:100svh}
+html.reduce .panel+.panel{border-left:0;border-top:var(--rule) solid var(--k)}
+html.reduce .term-sec{height:auto}
+html.reduce .term-stage{position:relative;height:auto;overflow:visible}
+html.reduce .flash{display:none}
+html.reduce .toast{transition:none}
+
+/* ---- No WebGL: 3D chapters fall back to flat colour modules, never empty ---- */
+html.nogl .chapter{height:auto}
+html.nogl .stage{position:relative;height:auto;min-height:100vh;min-height:100svh;overflow:visible;padding-top:var(--meter)}
+html.nogl .c1 .stage{background:var(--k)}
+html.nogl .c5 .stage{background:var(--y)}
+html.nogl .c7 .stage{background:var(--k)}
+html.nogl .hd,html.nogl .cap,html.nogl .hero-h1,html.nogl .hero-line{position:relative;top:auto;left:auto;margin:14px}
+html.nogl .flash{display:none}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+</head>
+<body>
+<canvas id="gl" role="img" aria-label="Three-dimensional scene: a floating paper invitation, a gold-mended heart, and a birthday cake"></canvas>
+
+<nav class="meter" aria-label="Chapter progress meter">
+  <div class="lbl">FOR AHYA <b id="cp">01</b>/07</div>
+  <div class="mk" id="ticks">
+    <button class="tk" type="button" data-short="INVITE" aria-label="Go to chapter 1: The Invitation">01</button>
+    <button class="tk" type="button" data-short="21" aria-label="Go to chapter 2: The Belated Birthday">02</button>
+    <button class="tk" type="button" data-short="GIFTS" aria-label="Go to chapter 3: The Gifts">03</button>
+    <button class="tk" type="button" data-short="UNLEASH" aria-label="Go to chapter 4: What You Unleashed">04</button>
+    <button class="tk" type="button" data-short="APOLOGY" aria-label="Go to chapter 5: The Apology">05</button>
+    <button class="tk" type="button" data-short="THREAD" aria-label="Go to chapter 6: The Thread">06</button>
+    <button class="tk" type="button" data-short="TOAST" aria-label="Go to chapter 7: The Toast">07</button>
+    <i class="fill" id="fill" aria-hidden="true"></i>
+  </div>
+  <div class="pct" id="pct">00%</div>
+</nav>
+
+<main>
+<!-- 01 · 3D hero · The Invitation -->
+<section class="chapter c1" id="ch-01" data-short="INVITE" data-scene="invite" aria-label="Chapter 1: The Invitation">
+  <div class="stage">
+    <div class="hd t-k"><div class="big" aria-hidden="true">01</div><h2>The Invitation</h2></div>
+    <h1 class="hero-h1">For Ahya Wiljohn</h1>
+    <p class="hero-line">IT STARTED WITH AN INVITATION.</p>
+    <div class="cap t-y">
+      <div class="cap-txt">
+        <p class="snippet">Sent Nov 30, 2025 · Lunch Dec 7, 2025 · <!-- TRANSCRIPT l.3 --><span data-src="l.3">'The Heat at EDSA Shangrila'</span> · <!-- TRANSCRIPT l.20 --><span data-src="l.20">'Lamon Time'</span></p>
+        <p class="meta">SEVEN NAMES · ONE FAMILY · ONE TABLE</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 · flat · The Belated Birthday -->
+<section class="flat" id="ch-02" data-short="21" aria-label="Chapter 2: The Belated Birthday">
+  <div class="num" aria-hidden="true">21</div>
+  <h2 class="reveal">The Belated Birthday</h2>
+  <p class="big-line reveal">FIX THE CALENDAR. DON'T BLAME THE DATE.</p>
+  <div class="stamp reveal">BELATED, NOT FORGOTTEN</div>
+  <p class="snippet reveal">Stop working around problems. Start working through them.</p>
+</section>
+
+<!-- 03 · flat horizontal track · The Gifts (6 panels x 100vw) -->
+<section class="run" id="ch-03" data-short="GIFTS" aria-label="Chapter 3: The Gifts">
+  <div class="run-stage">
+    <div class="track" id="track">
+      <article class="panel y" aria-label="Receipt one: cash">
+        <div class="num" aria-hidden="true">03</div>
+        <div class="body">
+          <h2>The Gifts</h2>
+          <p class="receipt-h">RECEIPT 01 · CASH · NEVER KEPT</p>
+          <!-- TRANSCRIPT l.324 -->
+          <p class="quote" data-src="l.324">tanky, meron 1000 and 100 yung bigay ko ha.</p>
+          <!-- TRANSCRIPT l.325 -->
+          <p class="quote" data-src="l.325">same kasi color nila. baka maging 100 yung 1000 pag hindi mo mapansin hehe</p>
+          <!-- TRANSCRIPT l.326 -->
+          <p class="quote" data-src="l.326">yan lang kasi nadukot ko sa wallet :)</p>
+        </div>
+      </article>
+      <article class="panel k" aria-label="Receipt two: laptop">
+        <div class="num" aria-hidden="true">03</div>
+        <div class="body">
+          <p class="receipt-h">RECEIPT 02 · BGC CENTRAL SQUARE · LAPTOP SWAP</p>
+          <!-- TRANSCRIPT l.715 -->
+          <p class="quote" data-src="l.715">ayusin ko nalang muna laptop mo, tapos gamitin mo yung isa ko?</p>
+        </div>
+      </article>
+      <article class="panel y" aria-label="Receipt three: delivery">
+        <div class="num" aria-hidden="true">03</div>
+        <div class="body">
+          <p class="receipt-h">RECEIPT 03 · DELIVERY</p>
+          <!-- TRANSCRIPT l.694 -->
+          <p class="quote" data-src="l.694">padala ko dyan?</p>
+          <!-- TRANSCRIPT l.696 -->
+          <p class="quote" data-src="l.696">order kita.</p>
+        </div>
+      </article>
+      <article class="panel k" aria-label="Receipt four: subscription">
+        <div class="num" aria-hidden="true">03</div>
+        <div class="body">
+          <p class="receipt-h">RECEIPT 04 · SUBSCRIPTION</p>
+          <p class="count">OPENCODE GO · REGISTERED UNDER MARK · JUNE 9–10, 2026</p>
+        </div>
+      </article>
+      <article class="panel y" aria-label="Receipt five: mini PC">
+        <div class="num" aria-hidden="true">03</div>
+        <div class="body">
+          <p class="receipt-h">RECEIPT 05 · THE MINI PC</p>
+          <!-- TRANSCRIPT l.725 -->
+          <p class="quote" data-src="l.725">ipon lang ako, tapos try natin mini pc next time</p>
+        </div>
+      </article>
+      <article class="panel k" aria-label="End cap: the count">
+        <div class="num" aria-hidden="true">03</div>
+        <div class="body">
+          <p class="receipt-h">END OF RECEIPTS</p>
+          <p class="count">1 YEAR · 591 MESSAGES · 0 RECEIPTS KEPT</p>
+          <p class="snippet">Not "I'll buy." We'll save. Even your generosity was a partnership.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 04 · flat dark · What You Unleashed -->
+<section class="term-sec" id="ch-04" data-short="UNLEASH" aria-label="Chapter 4: What You Unleashed">
+  <div class="term-stage">
+    <div class="hd t-y"><div class="big" aria-hidden="true">04</div><h2>What You Unleashed</h2></div>
+    <div class="terminal" aria-label="Terminal transcript of the Linux journey">
+      <p class="tline" data-step="0"><span class="prompt">$ </span>what's Linux?</p>
+      <p class="tline" data-step="1"><span class="prompt">→ </span>lubuntu</p>
+      <p class="tline" data-step="2"><span class="prompt">→ </span>ubuntu</p>
+      <p class="tline" data-step="3"><span class="prompt">→ </span>omarchy</p>
+      <!-- TRANSCRIPT l.1011 -->
+      <p class="tline tquote" data-step="4" data-src="l.1011">Ahya ganda omarchy Linux.. getting more and more loving it the more I use it.. it's been a week now</p>
+    </div>
+    <div class="chips">
+      <span class="chip">elite-animation-studio</span>
+      <span class="chip">kiro-proxy-ecosystem</span>
+      <span class="chip">owl-orca</span>
+      <span class="chip">ai-visual-synthesis</span>
+      <span class="chip">sharpening-iron</span>
+    </div>
+    <!-- TRANSCRIPT l.1044 -->
+    <p class="review" data-src="l.1044">nice tanky, good website</p>
+    <p class="punch">YOU HANDED ME BACK MY CHILDHOOD.</p>
+  </div>
+</section>
+
+<!-- 05 · 3D · The Apology (kintsugi) -->
+<section class="chapter c5" id="ch-05" data-short="APOLOGY" data-scene="kintsugi" aria-label="Chapter 5: The Apology">
+  <div class="stage">
+    <div class="hd t-k"><div class="big" aria-hidden="true">05</div><h2>The Apology</h2></div>
+    <div class="cap t-k">
+      <div class="cap-txt">
+        <p class="big-line">I WAS THE ONE WHO WANDERED.</p>
+        <p class="snippet">You never stopped standing where I could find you.</p>
+        <p class="meta">I love you, ahya. You've read it in the chat. Now hear it standing up.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 · static still · The Thread -->
+<section class="still" id="ch-06" data-short="THREAD" aria-label="Chapter 6: The Thread">
+  <h2 class="reveal">The Thread</h2>
+  <p class="verse reveal">Two are better than one… if either of them falls down, one can help the other up.</p>
+  <p class="verse-ref">ECCLESIASTES 4:9–10 (NIV)</p>
+  <div class="cards">
+    <!-- TRANSCRIPT l.170 -->
+    <blockquote class="quote" data-src="l.170">like good or bad , give thanks. and you will see the favor of God.</blockquote>
+    <!-- TRANSCRIPT l.259 -->
+    <blockquote class="quote" data-src="l.259">keep it up. keep growing with God. he will guide you one step at a time. :)</blockquote>
+    <!-- TRANSCRIPT l.1017 -->
+    <blockquote class="quote" data-src="l.1017">thank you for being positive and focusing on God . blessing will follow :)</blockquote>
+    <!-- TRANSCRIPT l.1022 -->
+    <blockquote class="quote" data-src="l.1022">amen amen amen tanky :D</blockquote>
+  </div>
+</section>
+
+<!-- 07 · 3D finale · The Toast -->
+<section class="chapter c7" id="ch-07" data-short="TOAST" data-scene="cake" aria-label="Chapter 7: The Toast">
+  <div class="stage">
+    <div class="flash" id="flash" aria-hidden="true"></div>
+    <div class="hd t-y"><div class="big" aria-hidden="true">07</div><h2>The Toast</h2></div>
+    <div class="cap t-y">
+      <div class="cap-txt">
+        <!-- TRANSCRIPT l.970 -->
+        <p class="quote" data-src="l.970">kaya go go go lang mark, im happy to journey with you :)</p>
+        <p class="hero-line">"I'M HAPPY TO JOURNEY WITH YOU."</p>
+        <p class="big-line">HAPPY BIRTHDAY, AHYA WILJOHN.</p>
+        <p class="meta">— Tanky / Marky · Your mentee. Your brother. Your emergency contact in reverse.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<button class="narr-btn" id="narrBtn" type="button" aria-label="Start narration">▶ NARRATE</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Narration source: MESSENGER COPY-READY block from SPEECH-3MIN.md, labels and emoji stripped -->
+<div id="speech-src" hidden>
+  <!-- SPEECH -->
+  <p data-speech="prologue">Ahya. One year ago, you sent me a message. "You're invited. The Heat, EDSA Shangrila. Lamon time!" — Seven names on that invitation. One family. One table. That message opened a door after years of silence. Tonight, I'm not returning the invitation — I'm returning the thanks.</p>
+  <!-- SPEECH -->
+  <p data-speech="lesson">I missed your birthday last year. I saw "21" on my calendar and worked around my mistake instead of fixing it. And you taught me something that changed my whole year: Fix the calendar. Don't blame the date. Stop working around problems — start working through them. I came to you with an apology, and you handed me back a blessing.</p>
+  <!-- SPEECH -->
+  <p data-speech="gifts">People say love is loud. Yours was quiet, practical, and never kept a receipt. The ₱1,000 and the ₱100 — "baka maging ₱100 yung ₱1,000 pag hindi mo mapansin, nadukot ko lang sa wallet." The laptop you fixed and swapped with mine at BGC. The subscription you registered under my name. The mini PC — "ipon tayo." Not "I'll buy." We'll save. Even your generosity was a partnership. You're five years older, ahya — yet it never feels like five years. Every time I reached out, the presence was already there. No gap. In time. In space.</p>
+  <!-- SPEECH -->
+  <p data-speech="unleashed">Because of you, I went from "what's Linux?" to Lubuntu, to Ubuntu, to Omarchy. I deployed project after project — and you tested every one on your phone and said, "nice tanky, good website." You didn't just teach me technology. You handed me back my childhood. The builder. The boy who asks "paano kaya kung?"</p>
+  <!-- SPEECH -->
+  <p data-speech="apology">But a speech that only celebrates forgets. Ahya, I'm sorry for the years of silence. For the detachment. The scars that were once wounds I couldn't comprehend — until I looked back and finally saw: you never stopped standing where I could find you. I was the one who wandered. I love you, ahya. You've read it in the chat. Now hear it standing up.</p>
+  <!-- SPEECH -->
+  <p data-speech="storm">Three days after our Vikings lunch, my world shook. I messaged you hurting — and you answered like an emergency line that never has a gap: "If you're with God, even enemy attack — God will make it as favor. Good or bad, give thanks, and you will see the favor of God." Then you didn't just comfort me. You moved. IDs, contracts, "ayusin natin dahan-dahan, para maka-start new." You rebuilt me, piece by piece.</p>
+  <!-- SPEECH -->
+  <p data-speech="toast">You believed Jesus makes all things work together — and watching you, I finally saw it: your shine was light breaking through. So here's my toast — with your own words: "Go go go, tanky. I'm happy to journey with you." Happy Birthday, Ahya Wiljohn. Mwahugs. Big hugs. Love you. — Tanky / Marky. Your mentee. Your brother. Your emergency contact in reverse — because now, I'm the one who will show up with no gap.</p>
+</div>
+
+<script>
+(function(){
+'use strict';
+const $=function(s,r){return (r||document).querySelector(s);};
+const $$=function(s,r){return Array.from((r||document).querySelectorAll(s));};
+const clamp=function(x,a,b){a=(a===undefined)?0:a;b=(b===undefined)?1:b;return Math.min(b,Math.max(a,x));};
+const lerp=function(a,b,t){return a+(b-a)*t;};
+const sstep=function(a,b,x){const t=clamp((x-a)/(b-a));return t*t*(3-2*t);};
+function rng(seed){let s=seed>>>0;return function(){s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+
+const PAP=0xF2EEE3, YEL=0xFFD400, BLK=0x0A0A0A;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hasGsap=!!window.gsap, hasST=!!window.ScrollTrigger;
+if(hasGsap&&hasST) gsap.registerPlugin(ScrollTrigger);
+if(reduce) document.documentElement.classList.add('reduce');
+
+/* ═══ 01 · Floating paper invitation, seven orbiting name tags, gold sunrise line ═══ */
+function makeInvite(){
+  const scene=new THREE.Scene(); scene.background=new THREE.Color(BLK);
+  const cam=new THREE.PerspectiveCamera(45,1,.1,300);
+  const c=document.createElement('canvas'); c.width=1024; c.height=640;
+  const g=c.getContext('2d');
+  g.fillStyle='#F2EEE3'; g.fillRect(0,0,1024,640);
+  g.strokeStyle='#0A0A0A'; g.lineWidth=16; g.strokeRect(24,24,976,592);
+  g.fillStyle='#0A0A0A'; g.textAlign='center';
+  g.font='400 88px "Bodoni Moda", Didot, serif'; g.fillText('YOU ARE INVITED',512,205);
+  g.font='400 52px "Bodoni Moda", Didot, serif'; g.fillText('LUNCH · DEC 7, 2025',512,320);
+  g.font='700 32px "Space Mono", monospace'; g.fillText('THE HEAT · EDSA SHANGRILA',512,420);
+  g.fillText('LAMON TIME',512,478);
+  const tex=new THREE.CanvasTexture(c);
+  const card=new THREE.Group(); scene.add(card);
+  card.add(new THREE.Mesh(new THREE.PlaneGeometry(9,5.625),new THREE.MeshBasicMaterial({map:tex})));
+  const line=new THREE.Mesh(new THREE.PlaneGeometry(12,.09),new THREE.MeshBasicMaterial({color:YEL}));
+  line.position.set(0,-3.7,-.2); line.scale.x=.0001; scene.add(line);
+  const names=['WILJOHN','CHRISTINE','MARK','EUNICE','KARL','MOM','EDDIE'];
+  const tags=names.map(function(n){
+    const tc=document.createElement('canvas'); tc.width=512; tc.height=128;
+    const tg=tc.getContext('2d');
+    tg.fillStyle='#FFD400'; tg.fillRect(0,0,512,128);
+    tg.fillStyle='#0A0A0A'; tg.font='700 54px "Space Mono", monospace'; tg.textAlign='center'; tg.textBaseline='middle';
+    tg.fillText(n,256,64);
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.65),
+      new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(tc),transparent:true,side:THREE.DoubleSide}));
+    scene.add(m); return m;
+  });
+  return {
+    scene:scene,cam:cam,
+    resize:function(w,h){cam.aspect=w/h;cam.updateProjectionMatrix();},
+    update:function(p,t){
+      card.position.y=Math.sin(t*.6)*.28;
+      card.rotation.y=Math.sin(t*.35)*.16;
+      card.rotation.x=Math.sin(t*.5)*.05;
+      const R=7.6;
+      tags.forEach(function(m,i){
+        const a=i/tags.length*Math.PI*2+t*.28;
+        m.position.set(Math.cos(a)*R,Math.sin(a)*3.2,Math.sin(a*1.3)*2.2-1);
+        m.lookAt(0,0,0);
+        m.material.opacity=lerp(.35,1,sstep(.05,.5,p));
+      });
+      line.scale.x=Math.max(.0001,sstep(.55,.92,p));
+      cam.position.set(Math.sin(t*.12)*.7,.4+Math.sin(t*.18)*.2,lerp(15,10.5,p));
+      cam.lookAt(0,0,0);
+    }
+  };
+}
+
+/* ═══ 05 · Kintsugi heart: dark fissures fill with molten gold on scroll ═══ */
+function makeKintsugi(){
+  const scene=new THREE.Scene(); scene.background=new THREE.Color(BLK);
+  const cam=new THREE.PerspectiveCamera(42,1,.1,300);
+  const sh=new THREE.Shape();
+  sh.moveTo(0,-4.2);
+  sh.bezierCurveTo(-6,0,-4.6,5.2,0,2.6);
+  sh.bezierCurveTo(4.6,5.2,6,0,0,-4.2);
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:.35,bevelEnabled:true,bevelSize:.12,bevelThickness:.12,bevelSegments:2});
+  geo.center();
+  const heart=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:PAP}));
+  heart.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:BLK})));
+  scene.add(heart);
+  const cracks=[
+    [[0,3.0],[-.5,1.4],[.3,.4],[-.4,-1.1],[.2,-2.6]],
+    [[-.5,1.4],[-2.4,1.0],[-3.1,-.3]],
+    [[.3,.4],[2.2,.9],[3.0,-.2]],
+    [[-.4,-1.1],[-1.9,-2.0],[-1.2,-3.2]],
+    [[.2,-2.6],[1.7,-2.2],[1.1,-3.3]]
+  ];
+  const gold=[]; const nodes=[];
+  cracks.forEach(function(pts){
+    const v=pts.map(function(q){return new THREE.Vector3(q[0],q[1],.46);});
+    const dark=new THREE.Line(new THREE.BufferGeometry().setFromPoints(v),new THREE.LineBasicMaterial({color:BLK}));
+    heart.add(dark);
+    const lg=new THREE.BufferGeometry().setFromPoints(v); lg.setDrawRange(0,1);
+    const line=new THREE.Line(lg,new THREE.LineBasicMaterial({color:YEL}));
+    heart.add(line); gold.push({line:line,n:v.length});
+    pts.forEach(function(q){
+      const s=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),new THREE.MeshBasicMaterial({color:YEL}));
+      s.position.set(q[0],q[1],.48); s.visible=false; heart.add(s); nodes.push(s);
+    });
+  });
+  return {
+    scene:scene,cam:cam,
+    resize:function(w,h){cam.aspect=w/h;cam.updateProjectionMatrix();},
+    update:function(p,t){
+      heart.rotation.y=Math.sin(t*.25)*.18;
+      heart.rotation.z=Math.sin(t*.19)*.03;
+      const prog=sstep(.08,.9,p);
+      gold.forEach(function(o,i){
+        const local=clamp(prog*gold.length-i,0,1);
+        o.line.geometry.setDrawRange(0,Math.max(1,Math.floor(local*o.n)));
+      });
+      nodes.forEach(function(s,i){s.visible=(i/nodes.length)<prog;});
+      cam.position.set(Math.sin(t*.1)*.5,0,lerp(15,11,p));
+      cam.lookAt(0,0,0);
+    }
+  };
+}
+
+/* ═══ 07 · Birthday cake: candles ignite in sequence, one gold confetti burst ═══ */
+function makeCake(){
+  const scene=new THREE.Scene(); scene.background=new THREE.Color(BLK);
+  const cam=new THREE.PerspectiveCamera(42,1,.1,300);
+  const cake=new THREE.Group(); scene.add(cake);
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(4,4,2.4,48),new THREE.MeshBasicMaterial({color:PAP}));
+  body.position.y=-.9; cake.add(body);
+  const icing=new THREE.Mesh(new THREE.CylinderGeometry(4.05,4.05,.35,48),new THREE.MeshBasicMaterial({color:YEL}));
+  icing.position.y=.42; cake.add(icing);
+  const board=new THREE.Mesh(new THREE.CylinderGeometry(5,5,.3,48),new THREE.MeshBasicMaterial({color:0x1c1c1c}));
+  board.position.y=-2.2; cake.add(board);
+  const flames=[];
+  for(let i=0;i<7;i++){
+    const a=i/7*Math.PI*2, x=Math.cos(a)*2.4, z=Math.sin(a)*2.4;
+    const stick=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,1.4,10),new THREE.MeshBasicMaterial({color:i%2?YEL:PAP}));
+    stick.position.set(x,1.3,z); cake.add(stick);
+    const flame=new THREE.Mesh(new THREE.ConeGeometry(.22,.6,12),new THREE.MeshBasicMaterial({color:YEL}));
+    flame.position.set(x,2.3,z); flame.visible=false; cake.add(flame); flames.push(flame);
+  }
+  const N=90, conf=new THREE.InstancedMesh(new THREE.PlaneGeometry(.16,.3),
+    new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}),N);
+  const r=rng(7), C=[];
+  for(let i=0;i<N;i++){
+    C.push({a:r()*Math.PI*2,v:3+r()*9,s:.6+r(),rot:r()*6,z:(r()-.5)*4});
+    conf.setColorAt(i,new THREE.Color(r()>.4?YEL:PAP));
+  }
+  conf.instanceColor.needsUpdate=true; conf.frustumCulled=false; scene.add(conf);
+  const d=new THREE.Object3D();
+  return {
+    scene:scene,cam:cam,
+    resize:function(w,h){cam.aspect=w/h;cam.updateProjectionMatrix();},
+    update:function(p,t){
+      const lit=sstep(.1,.72,p);
+      flames.forEach(function(f,i){
+        const on=(i+1)/flames.length<=lit;
+        f.visible=on;
+        if(on) f.scale.set(1+Math.sin(t*9+i)*.12,1+Math.sin(t*11+i)*.16,1);
+      });
+      const burst=sstep(.82,.98,p);
+      for(let i=0;i<N;i++){
+        const c=C[i];
+        if(burst<=0) d.scale.set(0,0,0);
+        else{
+          d.position.set(Math.cos(c.a)*c.v*burst,Math.sin(c.a)*c.v*burst-4*burst*burst+2.5,c.z*.2+2);
+          d.rotation.set(0,0,c.rot*burst*4); d.scale.setScalar(c.s*(1-burst*.6));
+        }
+        d.updateMatrix(); conf.setMatrixAt(i,d.matrix);
+      }
+      conf.instanceMatrix.needsUpdate=true;
+      cake.rotation.y=Math.sin(t*.18)*.14;
+      cam.position.set(Math.sin(t*.08)*.6,1.2+Math.sin(t*.12)*.2,lerp(18,13,p));
+      cam.lookAt(0,0,0);
+    }
+  };
+}
+
+/* ───────── Page code ───────── */
+const sections=$$('section[id^="ch-0"]');
+const chapters=[
+  {el:$('#ch-01'),key:'invite',ps:0},
+  {el:$('#ch-05'),key:'kintsugi',ps:0},
+  {el:$('#ch-07'),key:'cake',ps:0}
+];
+const run=$('#ch-03'), track=$('#track'), termSec=$('#ch-04');
+const termLines=$$('.tline'), fill=$('#fill'), pctEl=$('#pct'), tks=$$('.tk'), flash=$('#flash');
+let vw=innerWidth, vh=innerHeight, glx=null, runPs=0, active=-2, tPrev=0, flashDone=false;
+
+/* Meter: seven static ticks; ch-03 stays active for its whole horizontal track. */
+function updateMeter(){
+  const mid=vh*.5, max=Math.max(1,document.documentElement.scrollHeight-vh);
+  const p=clamp(scrollY/max);
+  fill.style.width=(p*100).toFixed(2)+'%';
+  pctEl.textContent=String(Math.round(p*100)).padStart(2,'0')+'%';
+  let a=0;
+  for(let i=0;i<sections.length;i++){
+    if(sections[i].getBoundingClientRect().top<mid) a=i;
+  }
+  if(a!==active){active=a;tks.forEach(function(b,k){b.classList.toggle('on',k===a);});}
+}
+
+/* Narration — exact chapter-to-section mapping from the plan. */
+const NARR=[
+  {id:'prologue'}, {id:'lesson'}, {id:'gifts'}, {id:'unleashed'},
+  {id:'apology'}, {id:'storm'}, {id:'toast'}
+];
+const SPEECH={};
+$$('[data-speech]').forEach(function(el){SPEECH[el.dataset.speech]=el.textContent.replace(/\s+/g,' ').trim();});
+const narrBtn=$('#narrBtn'), toastEl=$('#toast');
+let toastTimer;
+function toast(msg){toastEl.textContent=msg;toastEl.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(function(){toastEl.classList.remove('on');},2200);}
+const narr={on:false,spoken:{},voice:null,current:-1,speak:null};
+function mostVisible(){
+  let best=-1,bestV=0;
+  sections.forEach(function(s,i){
+    const r=s.getBoundingClientRect();
+    const vis=Math.min(r.bottom,vh)-Math.max(r.top,0);
+    const frac=vis/Math.min(r.height||1,vh);
+    if(frac>bestV){bestV=frac;best=i;}
+  });
+  return bestV>.5?best:-1;
+}
+if('speechSynthesis' in window && typeof SpeechSynthesisUtterance==='function'){
+  function pickVoice(){
+    const vs=speechSynthesis.getVoices()||[];
+    for(let i=0;i<vs.length;i++){if(vs[i].lang&&vs[i].lang.startsWith('en')) return vs[i];}
+    return null;
+  }
+  narr.voice=pickVoice();
+  speechSynthesis.onvoiceschanged=function(){narr.voice=pickVoice();};
+  narr.speak=function(i){
+    narr.current=i;
+    if(narr.spoken[i]) return;
+    narr.spoken[i]=true;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(SPEECH[NARR[i].id]||'');
+    u.lang='en-US'; u.rate=.95;
+    if(narr.voice) u.voice=narr.voice;
+    speechSynthesis.speak(u);
+  };
+  narrBtn.addEventListener('click',function(){
+    if(!narr.on){
+      narr.on=true; narr.spoken={}; narr.current=-1;
+      narrBtn.textContent='■ STOP'; narrBtn.setAttribute('aria-label','Stop narration');
+      const c=mostVisible(); if(c>=0) narr.speak(c);
+    }else{
+      narr.on=false; speechSynthesis.cancel(); narr.spoken={};
+      narrBtn.textContent='▶ NARRATE'; narrBtn.setAttribute('aria-label','Start narration');
+    }
+  });
+  document.addEventListener('visibilitychange',function(){if(document.hidden) speechSynthesis.cancel();});
+}else{
+  narrBtn.addEventListener('click',function(){toast('Narration not supported in this browser');});
+  narrBtn.disabled=true; narrBtn.setAttribute('aria-label','Narration not supported in this browser');
+}
+tks.forEach(function(b,i){b.addEventListener('click',function(){
+  const top=sections[i].getBoundingClientRect().top+scrollY;
+  scrollTo({top:top,behavior:reduce?'auto':'smooth'});
+});});
+
+/* Terminal type-reveal (DOM text stays verbatim; only the clip changes). */
+function updateTerminal(){
+  const r=termSec.getBoundingClientRect(), span=r.height-vh;
+  const p=reduce?1:(span>0?clamp(-r.top/span):1);
+  termLines.forEach(function(el,i){
+    const start=i*.12, end=start+.1;
+    const q=clamp((p-start)/(end-start));
+    el.style.clipPath='inset(0 '+((1-q)*100).toFixed(1)+'% 0 0)';
+  });
+}
+
+/* Gold flash: exactly one, faded out over 300ms; never under reduced motion. */
+function fireFlash(){
+  flash.style.transition='none'; flash.style.opacity='.9';
+  requestAnimationFrame(function(){
+    flash.style.transition='opacity 300ms linear'; flash.style.opacity='0';
+  });
+}
+
+function frame(now){
+  const t=now/1000, dt=clamp(t-tPrev,.001,.1); tPrev=t;
+  let act=null;
+  chapters.forEach(function(c){
+    const r=c.el.getBoundingClientRect(), span=r.height-vh;
+    const raw=reduce?1:(span>0?clamp(-r.top/span):1);
+    c.ps=reduce?1:c.ps+(raw-c.ps)*(1-Math.exp(-dt*7));
+    if(r.top<vh&&r.bottom>0&&!act) act=c;
+  });
+  if(glx){
+    if(act){
+      glx.canvas.style.visibility='visible';
+      const sc=glx.scenes[act.key];
+      sc.update(act.ps,t,dt);
+      glx.renderer.render(sc.scene,sc.cam);
+      if(act.key==='cake'&&act.ps>.95&&!flashDone&&!reduce){flashDone=true;fireFlash();}
+    }else glx.canvas.style.visibility='hidden';
+  }
+  const rr=run.getBoundingClientRect(), rspan=rr.height-vh;
+  const rawRun=reduce?0:(rspan>0?clamp(-rr.top/rspan):1);
+  runPs=reduce?0:runPs+(rawRun-runPs)*(1-Math.exp(-dt*8));
+  track.style.transform=reduce?'none':'translate3d('+(-runPs*5*vw).toFixed(1)+'px,0,0)';
+  updateTerminal();
+  updateMeter();
+  if(narr.on&&narr.speak){const c=mostVisible();if(c>=0&&c!==narr.current) narr.speak(c);}
+}
+
+function initGL(){
+  if(!window.THREE) throw new Error('three missing');
+  const canvas=$('#gl');
+  const renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  const g={canvas:canvas,renderer:renderer,scenes:{invite:makeInvite(),kintsugi:makeKintsugi(),cake:makeCake()}};
+  g.resize=function(w,h){
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+    renderer.setSize(w,h,false);
+    Object.keys(g.scenes).forEach(function(k){g.scenes[k].resize(w,h);});
+  };
+  g.resize(vw,vh);
+  return g;
+}
+try{glx=initGL();}
+catch(e){document.documentElement.classList.add('nogl');glx=null;}
+if(glx) glx.canvas.style.visibility='hidden';
+
+function onResize(){
+  vw=innerWidth; vh=innerHeight;
+  if(glx) glx.resize(vw,vh);
+  if(reduce) frame(0);
+}
+addEventListener('resize',onResize);
+addEventListener('load',onResize);
+onResize();
+if(reduce){addEventListener('scroll',function(){frame(0);},{passive:true});frame(0);}
+else{(function loop(n){frame(n);requestAnimationFrame(loop);})(performance.now());}
+
+/* Scroll-in reveals for authored headlines only (narration/confetti unaffected). */
+if(hasGsap&&hasST&&!reduce){
+  gsap.utils.toArray('.reveal').forEach(function(el){
+    gsap.fromTo(el,{y:26,autoAlpha:0},{y:0,autoAlpha:1,duration:.7,ease:'power3.out',
+      scrollTrigger:{trigger:el,start:'top 88%',toggleActions:'play none none reverse'}});
+  });
+}
+})();
+</script>
+</body>
+</html>
