@@ -2,7 +2,7 @@
 
 **Seven chapters. One year. One brother. A birthday letter from Mark to Wiljohn, told in scroll and light.**
 
-Live: [GitHub Pages](https://marktantongco.github.io/for-ahya-wiljohn/) · [Vercel](TBD-VERCEL)
+Live: [GitHub Pages](https://marktantongco.github.io/for-ahya-wiljohn/) · [Vercel](https://for-ahya-wiljohn.vercel.app)
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 ![HTML5](https://img.shields.io/badge/HTML5-single--file-orange.svg)
